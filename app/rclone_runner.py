@@ -31,20 +31,24 @@ def build_rclone_env(target: dict[str, Any]) -> dict[str, str]:
     """
     env = os.environ.copy()
 
-    sa_file = target.get("service_account_file") or settings.google_service_account_file
     env["RCLONE_CONFIG_GDRIVE_TYPE"] = "drive"
     env["RCLONE_CONFIG_GDRIVE_SCOPE"] = "drive.readonly"
-    env["RCLONE_CONFIG_GDRIVE_SERVICE_ACCOUNT_FILE"] = sa_file
+
+    oauth_token = target.get("oauth_token", "").strip()
+    if oauth_token:
+        env["RCLONE_CONFIG_GDRIVE_TOKEN"] = oauth_token
+    else:
+        sa_file = target.get("service_account_file") or settings.google_service_account_file
+        env["RCLONE_CONFIG_GDRIVE_SERVICE_ACCOUNT_FILE"] = sa_file
+        impersonate = target.get("impersonate_user", "").strip()
+        if impersonate:
+            env["RCLONE_CONFIG_GDRIVE_IMPERSONATE"] = impersonate
 
     folder_id = target.get("drive_folder_id", "").strip()
     if target.get("is_shared_drive"):
         env["RCLONE_CONFIG_GDRIVE_TEAM_DRIVE"] = folder_id
     elif folder_id and folder_id.lower() != "root":
         env["RCLONE_CONFIG_GDRIVE_ROOT_FOLDER_ID"] = folder_id
-
-    impersonate = target.get("impersonate_user", "").strip()
-    if impersonate:
-        env["RCLONE_CONFIG_GDRIVE_IMPERSONATE"] = impersonate
 
     # Backblaze B2 configuration (supports either S3-compatible endpoint or native B2)
     if settings.b2_s3_endpoint:

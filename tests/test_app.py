@@ -33,6 +33,22 @@ def test_build_rclone_env_readonly() -> None:
     assert env["RCLONE_CONFIG_GDRIVE_IMPERSONATE"] == "user@example.com"
 
 
+def test_build_rclone_env_oauth_token() -> None:
+    token = '{"access_token":"abc","refresh_token":"xyz"}'
+    target = {
+        "name": "Personal Gmail Drive",
+        "drive_folder_id": "root",
+        "is_shared_drive": 0,
+        "oauth_token": token,
+    }
+    env = build_rclone_env(target)
+    assert env["RCLONE_CONFIG_GDRIVE_TYPE"] == "drive"
+    assert env["RCLONE_CONFIG_GDRIVE_SCOPE"] == "drive.readonly"
+    assert env["RCLONE_CONFIG_GDRIVE_TOKEN"] == token
+    assert "RCLONE_CONFIG_GDRIVE_SERVICE_ACCOUNT_FILE" not in env
+    assert "RCLONE_CONFIG_GDRIVE_ROOT_FOLDER_ID" not in env
+
+
 def test_parse_rclone_json_logs() -> None:
     sample_logs = "\n".join(
         [

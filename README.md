@@ -20,8 +20,17 @@ Self-hosted Python/FastAPI microservice that periodically backs up Google Drive 
 
 ## Quick Start
 
-### 1. Create a Google Cloud Service Account (No Workspace Admin required!)
+### 1. Google Drive Authentication (Choose Option A or Option B)
 
+#### Option A: Simple OAuth Token (Easiest — No Google Cloud Console required)
+1. On your local machine (with `rclone` installed, e.g. `brew install rclone`), run:
+   ```bash
+   rclone authorize "drive" '{"scope":"drive.readonly"}'
+   ```
+2. Sign in to any Gmail or Google Workspace account in your browser and grant **Read-Only** access.
+3. Copy the printed JSON token (`{"access_token":...}`) and paste it into the **OAuth Token JSON** field when adding a target in the Web UI.
+
+#### Option B: Google Cloud Service Account (Best for servers / Shared Drives)
 1. Open [Google Cloud Console](https://console.cloud.google.com/), create or select a project, and enable the **Google Drive API**.
 2. Go to **IAM & Admin -> Service Accounts -> Create Service Account** (e.g. `gdrive-backup-bot`).
 3. Under the **Keys** tab, click **Add Key -> Create new key -> JSON** and save it to `./secrets/service-account.json`.

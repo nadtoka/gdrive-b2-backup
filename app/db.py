@@ -37,6 +37,7 @@ def init_db() -> None:
                 is_shared_drive INTEGER NOT NULL DEFAULT 0,
                 impersonate_user TEXT NOT NULL DEFAULT '',
                 service_account_file TEXT NOT NULL DEFAULT '',
+                oauth_token TEXT NOT NULL DEFAULT '',
                 b2_prefix TEXT NOT NULL,
                 schedule_cron TEXT NOT NULL DEFAULT '0 2 * * *',
                 export_formats TEXT NOT NULL DEFAULT 'docx,xlsx,pptx',
@@ -66,6 +67,12 @@ def init_db() -> None:
             );
             """
         )
+        cols = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(targets)").fetchall()
+        }
+        if "oauth_token" not in cols:
+            conn.execute("ALTER TABLE targets ADD COLUMN oauth_token TEXT NOT NULL DEFAULT ''")
 
 
 def list_targets() -> list[dict[str, Any]]:
@@ -86,9 +93,9 @@ def create_target(data: dict[str, Any]) -> int:
             """
             INSERT INTO targets (
                 name, drive_folder_id, is_shared_drive, impersonate_user,
-                service_account_file, b2_prefix, schedule_cron, export_formats,
+                service_account_file, oauth_token, b2_prefix, schedule_cron, export_formats,
                 max_delete, enabled, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 data["name"],
@@ -96,6 +103,7 @@ def create_target(data: dict[str, Any]) -> int:
                 1 if data.get("is_shared_drive") else 0,
                 data.get("impersonate_user", ""),
                 data.get("service_account_file", ""),
+                data.get("oauth_token", ""),
                 data["b2_prefix"],
                 data.get("schedule_cron", "0 2 * * *"),
                 data.get("export_formats", settings.gdrive_export_formats),

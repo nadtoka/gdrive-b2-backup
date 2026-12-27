@@ -53,6 +53,7 @@ class TargetCreateInput(BaseModel):
     is_shared_drive: bool = False
     impersonate_user: str = ""
     service_account_file: str = ""
+    oauth_token: str = ""
     b2_prefix: str = Field(..., min_length=1)
     schedule_cron: str = "0 2 * * *"
     export_formats: str = "docx,xlsx,pptx"
@@ -86,6 +87,7 @@ async def ui_create_target(
     export_formats: str = Form("docx,xlsx,pptx"),
     max_delete: int = Form(500),
     impersonate_user: str = Form(""),
+    oauth_token: str = Form(""),
     is_shared_drive: bool = Form(False),
 ) -> RedirectResponse:
     create_target(
@@ -97,6 +99,7 @@ async def ui_create_target(
             "export_formats": export_formats.strip(),
             "max_delete": max_delete,
             "impersonate_user": impersonate_user.strip(),
+            "oauth_token": oauth_token.strip(),
             "is_shared_drive": is_shared_drive,
             "enabled": True,
         }
@@ -128,7 +131,10 @@ async def ui_delete_target(target_id: int) -> RedirectResponse:
 
 @app.get("/api/targets")
 async def api_list_targets() -> list[dict]:
-    return list_targets()
+    targets = list_targets()
+    for t in targets:
+        t["has_oauth_token"] = bool(t.pop("oauth_token", ""))
+    return targets
 
 
 @app.post("/api/targets", status_code=201)

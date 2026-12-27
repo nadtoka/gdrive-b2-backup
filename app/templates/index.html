@@ -39,9 +39,17 @@
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Google Drive Folder ID or Shared Drive ID</label>
-            <input type="text" name="drive_folder_id" required placeholder="1A2b3C4d5E... or root"
+            <input type="text" name="drive_folder_id" required value="root" placeholder="root or 1A2b3C4d5E..."
               class="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-indigo-500">
-            <p class="text-xs text-slate-500 mt-1">Share the folder with Service Account as <strong>Viewer</strong>.</p>
+            <p class="text-xs text-slate-500 mt-1">Use <code class="text-slate-300">root</code> for the entire Drive, or paste a specific folder ID.</p>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">OAuth Token JSON <span class="text-emerald-400">(Easiest — no Google Cloud)</span></label>
+            <textarea name="oauth_token" rows="2" placeholder='{"access_token":"...","refresh_token":"..."}'
+              class="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-white font-mono text-xs focus:outline-none focus:border-indigo-500"></textarea>
+            <p class="text-xs text-slate-500 mt-1">
+              Get token locally: <code class="text-slate-300 select-all">rclone authorize "drive" '{"scope":"drive.readonly"}'</code>. Leave empty to use Service Account JSON.
+            </p>
           </div>
           <div class="flex items-center gap-2">
             <input type="checkbox" id="is_shared_drive" name="is_shared_drive" value="true" class="rounded bg-slate-950 border-slate-700">
@@ -101,6 +109,11 @@
                 <tr>
                   <td class="py-3.5 font-medium text-white">
                     {{ t.name }}
+                    {% if t.oauth_token %}
+                      <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-emerald-950 text-emerald-300 border border-emerald-800">OAuth</span>
+                    {% else %}
+                      <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-slate-800 text-slate-300 border border-slate-700">SA</span>
+                    {% endif %}
                     {% if t.is_shared_drive %}
                       <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-indigo-950 text-indigo-300 border border-indigo-800">Shared Drive</span>
                     {% endif %}
