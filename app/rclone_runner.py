@@ -95,7 +95,7 @@ def build_rclone_sync_cmd(
         "--stats",
         "5s",
         "--stats-log-level",
-        "INFO",
+        "NOTICE",
     ]
 
     if max_delete > 0:
